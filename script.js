@@ -1,19 +1,27 @@
 // ==========================================
-// CONFIGURAÇÃO DO FIREBASE (SUBSTITUA PELOS SEUS DADOS)
+// CONFIGURAÇÃO DO FIREBASE (COLE AQUI OS DADOS REAIS DO SEU PROJETO)
 // ==========================================
 const firebaseConfig = {
-  apiKey: "SUA_API_KEY_AQUI",
-  authDomain: "seu-projeto.firebaseapp.com",
-  databaseURL: "https://seu-projeto-default-rtdb.firebaseio.com",
-  projectId: "seu-projeto",
-  storageBucket: "seu-projeto.appspot.com",
-  messagingSenderId: "seu_id",
-  appId: "seu_app_id"
+  apiKey: "COLE_SUA_API_KEY_AQUI",
+  authDomain: "SEU-PROJETO.firebaseapp.com",
+  databaseURL: "https://SEU-PROJETO-default-rtdb.firebaseio.com",
+  projectId: "SEU-PROJETO",
+  storageBucket: "SEU-PROJETO.appspot.com",
+  messagingSenderId: "SEU_MESSAGING_SENDER_ID",
+  appId: "SEU_APP_ID"
 };
 
-// Inicializa o Firebase
-firebase.initializeApp(firebaseConfig);
-const db = firebase.database();
+const isFirebaseConfigured =
+  firebaseConfig.apiKey &&
+  !firebaseConfig.apiKey.includes("COLE_SUA_API_KEY") &&
+  firebaseConfig.databaseURL &&
+  !firebaseConfig.databaseURL.includes("SEU-PROJETO");
+
+let db = null;
+if (isFirebaseConfigured) {
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.database();
+}
 
 const DEFAULT_PHOTO_URL = "https://i0.wp.com/vandovalrodrigues.com/wp-content/uploads/2024/01/educa.png?ssl=1";
 const ERROR_PHOTO_URL = "https://i0.wp.com/vandovalrodrigues.com/wp-content/uploads/2024/01/educa.png?ssl=1";
@@ -38,19 +46,28 @@ const users = [
 let students = [];
 
 // Ouve alterações no banco de dados do Firebase em tempo real
-db.ref("students").on("value", (snapshot) => {
-  const data = snapshot.val();
-  if (data) {
-    students = Object.keys(data).map((key) => ({
-      firebaseId: key,
-      ...data[key]
-    }));
-  } else {
-    students = [];
-  }
-  updateStudentsCountBadge();
-  renderStudents();
-});
+if (db) {
+  db.ref("students").on(
+    "value",
+    (snapshot) => {
+      const data = snapshot.val();
+      if (data) {
+        students = Object.keys(data).map((key) => ({
+          firebaseId: key,
+          ...data[key]
+        }));
+      } else {
+        students = [];
+      }
+      updateStudentsCountBadge();
+      renderStudents();
+    },
+    (error) => {
+      console.error("Erro ao ler dados do Firebase:", error);
+      alert("Erro de permissão ou conexão ao ler o banco de dados: " + error.message);
+    }
+  );
+}
 
 // ==========================================
 // 1. AUTENTICAÇÃO E NÍVEIS DE ACESSO
@@ -169,7 +186,7 @@ async function previewPhotoSelection() {
   if (photoType === "file") {
     const fileInput = document.getElementById("stuPhotoFile");
     if (fileInput && fileInput.files && fileInput.files[0]) {
-      const dataUrl = await readFileAsDataUrl(fileInput.files[0]);
+      const dataUrl = await compressImageFile(fileInput.files[0]);
       previewImg.src = dataUrl;
       previewImg.style.display = "block";
       placeholder.style.display = "none";
@@ -190,10 +207,35 @@ async function previewPhotoSelection() {
   placeholder.style.display = "inline";
 }
 
-function readFileAsDataUrl(file) {
+// Redimensiona e comprime fotos do celular antes de salvar no banco
+function compressImageFile(file, maxSize = 240, quality = 0.75) {
   return new Promise((resolve) => {
     const reader = new FileReader();
-    reader.onload = (e) => resolve(e.target.result);
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        let width = img.width;
+        let height = img.height;
+
+        if (width > height && width > maxSize) {
+          height = Math.round((height * maxSize) / width);
+          width = maxSize;
+        } else if (height > maxSize) {
+          width = Math.round((width * maxSize) / height);
+          height = maxSize;
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = () => resolve(event.target.result);
+      img.src = event.target.result;
+    };
+    reader.onerror = () => resolve(DEFAULT_PHOTO_URL);
     reader.readAsDataURL(file);
   });
 }
@@ -297,7 +339,7 @@ async function getStudentPhotoData() {
   if (photoType === "file") {
     const fileInput = document.getElementById("stuPhotoFile");
     if (fileInput && fileInput.files && fileInput.files[0]) {
-      return readFileAsDataUrl(fileInput.files[0]);
+      return compressImageFile(fileInput.files[0]);
     }
   } else {
     const urlInput = document.getElementById("stuPhotoUrl").value;
@@ -326,6 +368,11 @@ function getWaLink(phone) {
 
 async function handleCadastrarAluno(e) {
   e.preventDefault();
+
+  if (!db) {
+    alert("Firebase não configurado! Cole o seu firebaseConfig real no topo do arquivo script.js.");
+    return;
+  }
 
   const submitBtn = document.getElementById("saveStudentBtn");
   if (submitBtn) {
@@ -382,6 +429,11 @@ async function handleCadastrarAluno(e) {
 }
 
 function deleteStudent(firebaseId) {
+  if (!db) {
+    alert("Firebase não configurado!");
+    return;
+  }
+
   if (!currentUser || currentUser.role === "sec") {
     alert("Secretários não têm permissão para excluir registros.");
     return;
@@ -446,6 +498,11 @@ function updateEditClassroomOptions() {
 
 function handleSalvarEdicao(e) {
   e.preventDefault();
+  if (!db) {
+    alert("Firebase não configurado!");
+    return;
+  }
+
   const firebaseId = document.getElementById("editStuId").value;
 
   const updatedData = {
