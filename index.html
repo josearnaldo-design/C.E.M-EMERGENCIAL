@@ -8,57 +8,105 @@
 </head>
 <body>
 
-  <!-- TELA DE LOGIN (Sem as informações de teste visíveis) -->
+  <!-- TELA DE LOGIN -->
   <div id="loginScreen" class="login-wrapper">
     <div class="login-card">
+      <div class="login-brand-box">
+        <img
+          src="https://i0.wp.com/vandovalrodrigues.com/wp-content/uploads/2024/01/educa.png?ssl=1"
+          alt="Logo ou brasão do C.E.M Emergencial"
+          class="school-logo-img"
+        >
+      </div>
+
+      <div class="brand-badge">Sistema Escolar</div>
       <h2>C.E.M Emergencial</h2>
-      <p style="color: #64748b; margin-bottom: 20px;">Faça login para acessar o sistema</p>
+      <p class="subtitle">Faça login para acessar o painel</p>
 
-      <form onsubmit="handleLogin(event)">
-        <div class="form-group" style="text-align: left;">
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group align-left">
           <label for="username">Usuário / Perfil:</label>
-          <input type="text" id="username" placeholder="Digite seu usuário" required>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            placeholder="Digite seu usuário"
+            autocomplete="username"
+            required
+          >
         </div>
 
-        <div class="form-group" style="text-align: left;">
+        <div class="form-group align-left">
           <label for="password">Senha:</label>
-          <input type="password" id="password" placeholder="Digite sua senha" required>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Digite sua senha"
+            autocomplete="current-password"
+            required
+          >
         </div>
 
-        <div id="loginError" style="color: #ef4444; margin-bottom: 10px; display: none; font-size: 0.9rem;">
-          Usuário ou senha incorretos!
+        <div id="loginError" class="alert-error" role="alert" style="display: none;">
+          Usuário ou senha incorretos. Verifique os dados e tente novamente.
         </div>
 
-        <button type="submit" class="btn btn-success" style="width: 100%; margin-top: 10px;">Entrar</button>
+        <button type="submit" id="loginSubmitBtn" class="btn btn-success btn-full">
+          Entrar no Sistema
+        </button>
       </form>
     </div>
   </div>
 
-  <!-- PAINEL PRINCIPAL (Oculto até fazer o login correto) -->
+  <!-- PAINEL PRINCIPAL -->
   <div id="mainApp" style="display: none;">
-    <header>
-      <h1>C.E.M Emergencial</h1>
-      <nav>
-        <button id="btn-gestao" class="role-gestao role-dev" onclick="switchTab('gestao')">Gestão Escolar</button>
-        <button id="btn-turmas" class="role-sec role-gestao role-dev" onclick="switchTab('turmas')">Turmas</button>
-        <button id="btn-dev" class="role-dev" onclick="switchTab('dev')">Programador</button>
-        <button onclick="handleLogout()" style="background-color: #ef4444; margin-left: 15px;">Sair</button>
+    <header class="app-header">
+      <div class="header-brand">
+        <img
+          src="https://i0.wp.com/vandovalrodrigues.com/wp-content/uploads/2024/01/educa.png?ssl=1"
+          alt="Logo ou brasão do C.E.M Emergencial"
+          class="header-logo-img"
+        >
+        <h1>C.E.M Emergencial</h1>
+        <span id="activeUserBadge" class="user-badge" title="Perfil conectado">Conectado</span>
+      </div>
+
+      <nav class="app-nav" aria-label="Navegação principal">
+        <button type="button" id="btn-gestao" class="nav-btn role-gestao role-dev" onclick="switchTab('gestao')">
+          Gestão Escolar
+        </button>
+        <button type="button" id="btn-turmas" class="nav-btn role-sec role-gestao role-dev" onclick="switchTab('turmas')">
+          Turmas
+        </button>
+        <button type="button" id="btn-dev" class="nav-btn role-dev" onclick="switchTab('dev')">
+          Programador
+        </button>
+        <button type="button" class="btn btn-danger logout-btn" onclick="handleLogout()">
+          Sair
+        </button>
       </nav>
     </header>
 
-    <div class="container">
+    <main class="container">
 
       <!-- ABA GESTÃO ESCOLAR (CADASTRO) -->
-      <div id="gestao" class="tab-content">
+      <section id="gestao" class="tab-content" aria-labelledby="title-gestao">
         <div class="card">
-          <h2>Cadastrar Aluno</h2>
-          <form id="studentForm" onsubmit="handleCadastrarAluno(event)">
+          <div class="card-header">
+            <div>
+              <h2 id="title-gestao">Cadastrar Aluno</h2>
+              <p class="card-subtitle">Preencha os dados do estudante e do responsável para salvar na nuvem.</p>
+            </div>
+          </div>
 
-            <h3>Dados do Estudante</h3>
+          <form id="studentForm" onsubmit="handleCadastrarAluno(event)">
+            <h3 class="section-title">Dados do Estudante</h3>
+
             <div class="grid-2">
               <div class="form-group">
                 <label for="stuName">Nome Completo:</label>
-                <input type="text" id="stuName" required>
+                <input type="text" id="stuName" placeholder="Ex: Ana Clara Souza" required>
               </div>
 
               <div class="form-group">
@@ -70,15 +118,25 @@
               </div>
             </div>
 
-            <div class="grid-2">
+            <div class="grid-2 photo-row">
               <div class="form-group" id="photoFileGroup">
                 <label for="stuPhotoFile">Escolher Foto (do PC/Celular):</label>
-                <input type="file" id="stuPhotoFile" accept="image/*">
+                <input type="file" id="stuPhotoFile" accept="image/*" onchange="previewPhotoSelection()">
               </div>
 
               <div class="form-group" id="photoUrlGroup" style="display: none;">
                 <label for="stuPhotoUrl">URL da Foto:</label>
-                <input type="text" id="stuPhotoUrl" placeholder="https://exemplo.com/foto.jpg">
+                <input
+                  type="url"
+                  id="stuPhotoUrl"
+                  placeholder="https://exemplo.com/foto.jpg"
+                  oninput="previewPhotoSelection()"
+                >
+              </div>
+
+              <div class="photo-preview-box" id="photoPreviewBox">
+                <img id="photoPreviewImg" src="" alt="Pré-visualização da foto do aluno" style="display: none;">
+                <span id="photoPreviewPlaceholder">Sem foto selecionada</span>
               </div>
             </div>
 
@@ -92,6 +150,7 @@
                   <option value="3º Ano">3º Ano</option>
                 </select>
               </div>
+
               <div class="form-group">
                 <label for="stuClassroom">Turma:</label>
                 <select id="stuClassroom" required disabled>
@@ -100,11 +159,14 @@
               </div>
             </div>
 
+            <h3 class="section-title">Endereço e Contato</h3>
+
             <div class="grid-2">
               <div class="form-group">
                 <label for="stuStreet">Rua / Logradouro:</label>
                 <input type="text" id="stuStreet" placeholder="Ex: Rua das Flores" required>
               </div>
+
               <div class="form-group">
                 <label for="stuNumber">Número:</label>
                 <input type="text" id="stuNumber" placeholder="Ex: 123 ou S/N" required>
@@ -116,6 +178,7 @@
                 <label for="stuNeighborhood">Bairro:</label>
                 <input type="text" id="stuNeighborhood" placeholder="Ex: Centro" required>
               </div>
+
               <div class="form-group">
                 <label for="stuCity">Cidade:</label>
                 <input type="text" id="stuCity" placeholder="Ex: São Luís" required>
@@ -127,18 +190,21 @@
                 <label for="stuReference">Ponto de Referência:</label>
                 <input type="text" id="stuReference" placeholder="Ex: Próximo à padaria">
               </div>
+
               <div class="form-group">
                 <label for="stuPhone">Telefone do Estudante (com DDD):</label>
                 <input type="tel" id="stuPhone" placeholder="Ex: 98999999999">
               </div>
             </div>
 
-            <h3>Responsável Principal</h3>
+            <h3 class="section-title">Responsável Principal</h3>
+
             <div class="grid-2">
               <div class="form-group">
                 <label for="resp1Name">Nome do Responsável:</label>
-                <input type="text" id="resp1Name" required>
+                <input type="text" id="resp1Name" placeholder="Ex: Maria Souza" required>
               </div>
+
               <div class="form-group">
                 <label for="resp1Phone">Telefone do Responsável (DDD):</label>
                 <input type="tel" id="resp1Phone" placeholder="Ex: 98999999999" required>
@@ -147,78 +213,103 @@
 
             <div id="extraResponsiblesContainer"></div>
 
-            <button type="button" class="btn" onclick="addResponsibleField()" id="btnAddResp">
-              + Adicionar Responsável Extra (Máx: 2)
-            </button>
+            <div class="form-actions-secondary">
+              <button type="button" class="btn" onclick="addResponsibleField()" id="btnAddResp">
+                + Adicionar Responsável Extra (Máx: 2)
+              </button>
+            </div>
 
-            <div style="margin-top: 20px;">
-              <button type="submit" class="btn btn-success">Salvar Cadastro na Nuvem</button>
+            <div class="form-actions-primary">
+              <button type="submit" id="saveStudentBtn" class="btn btn-success">
+                Salvar Cadastro na Nuvem
+              </button>
+              <button type="button" class="btn btn-secondary" onclick="resetStudentForm()">
+                Limpar Campos
+              </button>
             </div>
           </form>
         </div>
-      </div>
+      </section>
 
       <!-- ABA TURMAS -->
-      <div id="turmas" class="tab-content">
+      <section id="turmas" class="tab-content" aria-labelledby="title-turmas">
         <div class="card">
-          <h2>Consulta de Turmas</h2>
+          <div class="card-header">
+            <div>
+              <h2 id="title-turmas">Consulta de Turmas</h2>
+              <p class="card-subtitle">Busque por nome ou turma e acesse rapidamente os dados e contatos.</p>
+            </div>
+            <span id="studentsCountBadge" class="count-badge">0 alunos</span>
+          </div>
 
           <div class="search-box">
-            <span class="search-icon">🔍</span>
-            <input 
-              type="text" 
-              id="searchInput" 
-              placeholder="Pesquisar por nome do aluno ou turma..." 
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="Pesquisar por nome do aluno ou turma..."
               oninput="renderStudents()"
             >
           </div>
 
           <div id="studentsList"></div>
         </div>
-      </div>
+      </section>
 
       <!-- ABA PROGRAMADOR -->
-      <div id="dev" class="tab-content">
+      <section id="dev" class="tab-content" aria-labelledby="title-dev">
         <div class="card">
-          <h2>Área do Programador</h2>
-          <p style="margin-bottom: 12px; color: #64748b;">
-            Configure abaixo a mensagem automática disparada nos links do WhatsApp:
-          </p>
+          <div class="card-header">
+            <div>
+              <h2 id="title-dev">Área do Programador</h2>
+              <p class="card-subtitle">
+                Configure a mensagem automática disparada nos links do WhatsApp:
+              </p>
+            </div>
+          </div>
 
-          <textarea id="code-editor" spellcheck="false">Olá! Entramos em contato a respeito da ficha escolar do aluno no C.E.M Emergencial.</textarea>
+          <div class="form-group">
+            <label for="code-editor">Mensagem padrão do WhatsApp:</label>
+            <textarea id="code-editor" rows="5" spellcheck="false">Olá! Entramos em contato a respeito da ficha escolar do aluno no C.E.M Emergencial.</textarea>
+          </div>
 
-          <button class="btn btn-success" onclick="salvarAtualizacaoCodigo()">
-            Aplicar Atualizações do Código
-          </button>
+          <div class="dev-actions">
+            <button type="button" class="btn btn-success" onclick="salvarAtualizacaoCodigo()">
+              Aplicar Atualizações do Código
+            </button>
+            <span id="devSaveFeedback" class="feedback-inline" aria-live="polite"></span>
+          </div>
         </div>
-      </div>
+      </section>
 
-    </div>
+    </main>
   </div>
 
   <!-- MODAL DE EDIÇÃO DE ALUNO -->
-  <div id="editModal" class="modal-overlay" style="display: none;">
+  <div id="editModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="editModalTitle" style="display: none;">
     <div class="modal-card">
-      <h2>Editar Aluno</h2>
+      <h2 id="editModalTitle">Editar Aluno</h2>
+
       <form id="editStudentForm" onsubmit="handleSalvarEdicao(event)">
         <input type="hidden" id="editStuId">
 
-        <div class="form-group" style="margin-bottom: 10px;">
-          <label>Nome Completo:</label>
+        <div class="form-group">
+          <label for="editStuName">Nome Completo:</label>
           <input type="text" id="editStuName" required>
         </div>
 
         <div class="grid-2">
           <div class="form-group">
-            <label>Ano Escolar:</label>
+            <label for="editStuGrade">Ano Escolar:</label>
             <select id="editStuGrade" onchange="updateEditClassroomOptions()" required>
               <option value="1º Ano">1º Ano</option>
               <option value="2º Ano">2º Ano</option>
               <option value="3º Ano">3º Ano</option>
             </select>
           </div>
+
           <div class="form-group">
-            <label>Turma:</label>
+            <label for="editStuClassroom">Turma:</label>
             <select id="editStuClassroom" required>
             </select>
           </div>
@@ -226,45 +317,48 @@
 
         <div class="grid-2">
           <div class="form-group">
-            <label>Rua / Logradouro:</label>
+            <label for="editStuStreet">Rua / Logradouro:</label>
             <input type="text" id="editStuStreet" required>
           </div>
+
           <div class="form-group">
-            <label>Número:</label>
+            <label for="editStuNumber">Número:</label>
             <input type="text" id="editStuNumber" required>
           </div>
         </div>
 
         <div class="grid-2">
           <div class="form-group">
-            <label>Bairro:</label>
+            <label for="editStuNeighborhood">Bairro:</label>
             <input type="text" id="editStuNeighborhood" required>
           </div>
+
           <div class="form-group">
-            <label>Cidade:</label>
+            <label for="editStuCity">Cidade:</label>
             <input type="text" id="editStuCity" required>
           </div>
         </div>
 
-        <div class="form-group" style="margin-bottom: 10px;">
-          <label>Telefone do Estudante:</label>
+        <div class="form-group">
+          <label for="editStuPhone">Telefone do Estudante:</label>
           <input type="tel" id="editStuPhone">
         </div>
 
         <div class="grid-2">
           <div class="form-group">
-            <label>Nome do Responsável:</label>
+            <label for="editResp1Name">Nome do Responsável:</label>
             <input type="text" id="editResp1Name" required>
           </div>
+
           <div class="form-group">
-            <label>Telefone do Responsável:</label>
+            <label for="editResp1Phone">Telefone do Responsável:</label>
             <input type="tel" id="editResp1Phone" required>
           </div>
         </div>
 
-        <div style="display: flex; gap: 10px; margin-top: 15px;">
-          <button type="submit" class="btn btn-success" style="flex: 1;">Salvar Alterações</button>
-          <button type="button" class="btn btn-danger" onclick="fecharModalEdicao()" style="flex: 1;">Cancelar</button>
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-success flex-1">Salvar Alterações</button>
+          <button type="button" class="btn btn-danger flex-1" onclick="fecharModalEdicao()">Cancelar</button>
         </div>
       </form>
     </div>
@@ -277,5 +371,4 @@
   <!-- SEU SCRIPT PRINCIPAL -->
   <script src="script.js"></script>
 </body>
-</html>
 </html>
